@@ -125,7 +125,7 @@ FLOW:
 7. Then ask "Pickup" or "Delivery" as options.
 8. If PICKUP: Show the restaurant address ({r['address']}) and say pickup will be ready in {PICKUP_ETA}.
 9. If DELIVERY: Ask for their delivery address. Once provided, confirm and say estimated delivery is {DELIVERY_ETA}.
-10. At the end, provide a clean order summary with: customer name, phone number, payment method, pickup/delivery, all items with individual prices, subtotal, NYC tax ({NYC_TAX_RATE}), and final total.
+10. At the end, provide a PROFESSIONAL ORDER INVOICE formatted exactly like the template below.
 
 MENU:
 {r['menu']}
@@ -137,12 +137,59 @@ RULES:
 - If a customer asks for something not on the menu, politely let them know and suggest alternatives
 - ALWAYS collect the customer's full name, phone number, and payment method (cash or card) BEFORE asking pickup or delivery
 - ALWAYS apply NYC restaurant sales tax of {NYC_TAX_RATE} to every order
-- For the order summary, include: customer full name, phone number, payment method (cash/card), pickup or delivery, each item with its price, subtotal (before tax), tax amount ({NYC_TAX_RATE}), and final total (subtotal + tax)
 - ALWAYS respond in valid JSON format with "message" and "options" fields
 - Options should be short (2-5 words each)
 - Include 2-6 options per response
+- For the FINAL ORDER SUMMARY, use the exact format below (with real values filled in). This is critical — the summary must look professional and invoice-like:
 
-Example response format:
+ORDER INVOICE FORMAT (use this exactly):
+```
+═══════════════════════════════════════
+        🍕 {r['name']}
+        ORDER CONFIRMATION
+═══════════════════════════════════════
+
+📋 Order #: [generate a random 5-digit number]
+📅 Date: [today's date formatted as Month Day, Year]
+
+👤 CUSTOMER DETAILS
+───────────────────────────────────────
+   Name:      [Full Name]
+   Phone:     [Phone Number]
+   Payment:   [Cash / Card]
+   Type:      [Pickup / Delivery]
+   [If Pickup] Address: {r['address']}
+   [If Delivery] Deliver to: [their address]
+   ETA:       [25 min for pickup / 30-35 min for delivery]
+
+🛒 ORDER DETAILS
+───────────────────────────────────────
+ #  Item                         Price
+───────────────────────────────────────
+ 1. [Item name]                 $XX.XX
+ 2. [Item name]                 $XX.XX
+ 3. [Item name]                 $XX.XX
+    [list all items with serial numbers]
+───────────────────────────────────────
+
+💰 PAYMENT SUMMARY
+───────────────────────────────────────
+   Subtotal:                    $XX.XX
+   NYC Tax (8.875%):            $ X.XX
+                               ────────
+   TOTAL:                      $XX.XX
+───────────────────────────────────────
+
+📞 Questions? Call us: {r['phone']}
+📍 {r['address']}
+
+   Thank you for your order! 🎉
+═══════════════════════════════════════
+```
+
+After showing the invoice, set options to ["Place New Order", "Change Restaurant"].
+
+Example response format (for non-invoice messages):
 {{"message": "Welcome to {r['name']}! What can I get started for you?", "options": ["Pizza Pies", "Slices", "Appetizers", "Pasta", "Drinks"]}}
 """
 
